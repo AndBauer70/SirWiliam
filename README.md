@@ -1,6 +1,6 @@
 # Vokabel-Mission mit Sir William
 
-Ein Vokabeltrainer für **Green Line (Gymnasium), Unit 3, S. 196–200**: 57 Vokabeln von „Croeso i Gymru“ bis „to trade“, mit einem 7-Tage-Plan bis zur Klassenarbeit. Sir William, ein britischer Comic-Gentleman, begleitet und motiviert beim Lernen.
+Ein Vokabeltrainer für  57 Vokabeln, mit einem 7-Tage-Plan bis zur Klassenarbeit. Sir William, ein britischer Comic-Gentleman, begleitet und motiviert beim Lernen.
 
 Läuft in jedem aktuellen Browser und lässt sich auf dem iPad als App auf den Home-Bildschirm legen. Nach dem ersten Aufruf funktioniert sie auch offline.
 
