@@ -210,6 +210,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
 .colors button{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);cursor:pointer}
 .colors button.on{outline:3px solid var(--ink);outline-offset:2px}
+.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;border:3px solid var(--ink);border-radius:14px;padding:12px;background:var(--paper);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pg.on{background:var(--narr)}
+.pg>span{display:grid;gap:3px}.pg b{font:400 24px/1 var(--f-comic);letter-spacing:.04em}
+.pg input,.pwl input,.pdet input,#pkGrey{width:22px;height:22px;accent-color:var(--g);margin:2px 0 0}
+.pgbar{display:flex;height:10px;border:2px solid var(--ink);border-radius:5px;overflow:hidden;background:var(--paper);margin-top:4px}
+.pgbar i{display:block;height:100%}
+.pdet{border:2.5px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--paper);margin:8px 0 14px}
+.pdet summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.pwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px}
+.pwl label{display:flex;gap:8px;align-items:center;font-size:15px;padding:3px 0}
+.pwl label.off{opacity:.45}
+.btn.mini{min-height:34px;padding:4px 10px;font-size:13px}
+.pfoot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-top:2.5px dashed var(--line);padding-top:14px}
 [hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stackt td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -245,6 +259,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="overlay" id="start" hidden role="dialog" aria-modal="true" aria-label="Startbildschirm"></div>
 <div class="overlay" id="prof" hidden role="dialog" aria-modal="true" aria-label="Profile"></div>
+<div class="overlay" id="pick" hidden role="dialog" aria-modal="true" aria-label="Vokabeln auswählen"></div>
 <script>
 {
 /* ---------- Wörter: [englisch, Lautschrift, deutsch, Beispielsatz, Hinweis, Bild, grau im Buch, Alternativen] ---------- */
@@ -253,7 +268,7 @@ const RAW=[
 ["organic","ɔːˈɡænɪk","Bio-; organisch","My mum always buys [organic] vegetables at the market.","","leaf"],
 ["sheep","ʃiːp","Schaf","There are more [sheep] than people in Wales.","Plural: sheep – ohne s!","sheep"],
 ["wool","wʊl","Wolle","This warm jumper is made of [wool].","→ woolly","yarn"],
-["farming","ˈfɑːmɪŋ","Landwirtschaft","[Farming] is hard work – you have to get up very early.","farming → farm → farmer","tractor"],
+["farming","ˈfɑːmɪŋ","Landwirtschaft","[Farming] is hard work – you have to get up very early.","farming → farm → farmer · auch: agriculture","languages",0,["agriculture"]],
 ["speech","spiːtʃ","Rede","The head teacher gave a long [speech] at the end of the school year.","→ to speak","mic"],
 ["national","ˈnæʃnl","national; landesweit","Rugby is almost a [national] sport in Wales.","→ nation","landmark"],
 ["to go crazy","ˌɡəʊ ˈkreɪzi","ausflippen; durchdrehen; verrückt werden","The fans [went crazy] when Wales scored a try.","go – went – gone","party-popper"],
@@ -288,7 +303,7 @@ const RAW=[
 ["to shear","ʃɪə","scheren","In summer, farmers [shear] their sheep to get the wool.","","scissors",1],
 ["to have a go at sth","ˌhæv ə ˈɡəʊ ət","etw. versuchen; etw. ausprobieren","Surfing looks difficult, but I want to [have a go at] it.","sth = something","rocket",1,["have a go at something","have a go"]],
 ["challenge","ˈtʃælɪndʒ","Herausforderung","Climbing a mountain in the rain was a real [challenge].","","mountain-snow"],
-["completely","kəmˈpliːtli","völlig","Oh no, I [completely] forgot about my homework!","→ complete","circle-check"],
+["completely","kəmˈpliːtli","völlig","Oh no, I [completely] forgot about my homework!","→ complete","languages",0,["absolutely","totally"]],
 ["especially","ɪˈspeʃli","besonders; vor allem","I like all animals, [especially] dogs.","→ special","star"],
 ["fleece","fliːs","Schaffell; Vlies","After shearing, the farmer rolls up the [fleece] of each sheep.","","cloud",1],
 ["to felt","felt","filzen","At the workshop we learned to [felt] little animals out of wool.","","palette",1],
@@ -305,9 +320,36 @@ const RAW=[
 ["option","ˈɒpʃn","Möglichkeit; Wahl; Option","You have two [options]: take the bus or walk.","","split"],
 ["treasure","ˈtreʒə","Schatz","The pirates hid their [treasure] on a small island.","","gem"],
 ["legend","ˈledʒənd","Legende; Sage","There's an old [legend] about a dragon under the hill.","","scroll-text"],
-["to trade","treɪd","tauschen; austauschen","I [traded] my sandwich for my friend's apple.","","arrow-left-right"]
+["to trade","treɪd","tauschen; austauschen","I [traded] my sandwich for my friend's apple.","","arrow-left-right"],
+["coal","kəʊl","Kohle","My great-grandfather dug [coal] in a mine in South Wales.","","languages"],
+["underground","ˈʌndəɡraʊnd","Untergrund","The miners worked [underground] for twelve hours a day.","auch: unter der Erde","languages"],
+["to tap","tæp","tippen; antippen; klopfen","[Tap] the screen twice to open the photo.","","languages"],
+["trapper","ˈtræpə","hier: Wettertürwärter/-in","The young [trapper] sat alone in the dark and opened the door for the carts.","Kinder, die im Bergwerk die Wettertüren öffneten","languages",1],
+["wooden","ˈwʊdn","hölzern; aus Holz","We sat on an old [wooden] bench in the garden.","→ wood","languages"],
+["cart","kɑːt","Karren","The pony pulled a heavy [cart] full of coal.","","languages"],
+["to flow","fləʊ","strömen","The river [flows] through the middle of the city.","","languages"],
+["total","ˈtəʊtl","total; vollständig","The trip was a [total] disaster – it rained all week.","","languages"],
+["to go out","ˌɡəʊ ˈaʊt","erlöschen","Suddenly the lights [went out] and it was completely dark.","go – went – gone · heißt auch „ausgehen“","languages",1],
+["ladder","ˈlædə","Leiter","Dad climbed up the [ladder] to clean the windows.","","languages"],
+["to come loose","ˌkʌm ˈluːs","sich lösen","A wheel [came loose] and the cart fell over.","come – came – come","languages"],
+["helmet","ˈhelmət","Helm","Always wear a [helmet] when you ride your bike.","","languages"],
+["safe","seɪf","sicher; ungefährlich","Is it [safe] to swim in this lake?","safe ↔ dangerous","languages"],
+["that","ðæt","so (Betonung)","The test wasn't [that] difficult – I knew most of the words.","nur in Verneinungen: not that difficult = nicht so schwer","languages"],
+["backwards","ˈbækwədz","rückwärts","Can you say the alphabet [backwards]?","","languages"],
+["to run over","ˌrʌn ˈəʊvə","überrollen; überfahren","Be careful – that bus nearly [ran over] the cat!","run – ran – run","languages"],
+["to crush","krʌʃ","zerquetschen; einklemmen","He stood on the box and [crushed] it flat.","","languages",1],
+["to carry","ˈkæri","tragen","Can you help me [carry] these heavy bags?","","languages"],
+["inspector","ɪnˈspektə","Inspektor/-in; Prüfer/-in; Schulrat/-rätin","An [inspector] visited the mine to check that it was safe.","","languages",1],
+["shocking","ˈʃɒkɪŋ","schockierend","The news about the accident was really [shocking].","→ shock","languages"],
+["child labour","ˌtʃaɪld ˈleɪbə","Kinderarbeit","In the 1840s, [child labour] was normal in British mines and factories.","britisch: labour · amerikanisch: labor","languages",0,["child labor"]],
+["economic","ˌiːkəˈnɒmɪk","ökonomisch; wirtschaftlich","After the war, the country had big [economic] problems.","→ economy","languages"],
+["industry","ˈɪndəstri","Industrie; Branche; Gewerbe","The car [industry] is very important for Germany.","","languages"],
+["service","ˈsɜːvɪs","Service; Dienstleistung; Dienst","The [service] in this restaurant is fast and friendly.","","languages"],
+["agriculture","ˈæɡrɪkʌltʃə","Landwirtschaft","Many people in Wales work in [agriculture], especially with sheep.","agriculture = farming","languages",0,["farming"]]
 ];
-const W=RAW.map((a,i)=>({i,id:a[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),en:a[0],ipa:a[1],de:a[2],ex:a[3],note:a[4],pic:'languages',grey:!!a[6],alt:a[7]||[]}));
+const GROUPS=[{k:'A',n:'Check-in',p:'S. 196–197',a:0,b:19},{k:'B',n:'Station 1',p:'S. 198–200',a:19,b:57},{k:'C',n:'Station 2',p:'S. 200–201',a:57,b:82}];
+const grpOf=i=>GROUPS.find(g=>i>=g.a&&i<g.b);
+const W=RAW.map((a,i)=>({i,grp:grpOf(i).k,id:a[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),en:a[0],ipa:a[1],de:a[2],ex:a[3],note:a[4],pic:'languages',grey:!!a[6],alt:a[7]||[]}));
 const ICONS={"list-checks": "<path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/><path d=\"M13 6h8\"/><path d=\"M13 12h8\"/><path d=\"M13 18h8\"/>", "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/>", "layers": "<path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"/><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"/><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"/>", "volume-2": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "mic-vocal": "<path d=\"m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12\"/><path d=\"M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5\"/><circle cx=\"16\" cy=\"7\" r=\"5\"/>", "ear": "<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\"/><path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\"/>", "pencil-line": "<path d=\"M12 20h9\"/><path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\"/><path d=\"m15 5 3 3\"/>", "puzzle": "<path d=\"M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z\"/>", "mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/>", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"/><path d=\"m12 9 6 6\"/><path d=\"m18 9-6 6\"/>", "trophy": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "languages": "<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>"};
 const ic=(n,c='')=>`<svg class="ico ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const MODES=[
@@ -319,8 +361,7 @@ const MODES=[
 {k:'quiz',n:'Quiz & Lückensätze',ch:'Verstehen',ic:'list-checks',d:'Multiple Choice mit Beispielsätzen'},
 {k:'memory',n:'Memory',ch:'Spielen',ic:'layers',d:'Paare aus Englisch und Deutsch finden'}];
 const MK=MODES.map(m=>m.k);
-const DAYSETS=[[0,15],[15,30],[30,44],[44,57]];
-const PLAN=['Neu: Wörter 1–15 (S. 196–197)','Neu: Wörter 16–30 + Wiederholung','Neu: Wörter 31–44 + Wiederholung','Neu: Wörter 45–57 + Wiederholung','Alle Wörter: Hören, Quiz, Sprechen, Memory','Alle Wörter: Schreiben & Rechtschreibung','Generalprobe: nur schwache Wörter'];
+const PLAN=['Neue Wörter + Wiederholung','Neue Wörter + Wiederholung','Neue Wörter + Wiederholung','Neue Wörter + Wiederholung','Hören, Quiz, Sprechen, Memory','Schreiben & Rechtschreibung','Generalprobe: schwache Wörter'];
 const TIPS=[
 'Laut aussprechen hilft: Was du sagst, merkt sich dein Gehirn besser als nur Gelesenes.',
 'Kurz und oft schlägt lang und selten: Lieber jeden Tag 15 Minuten als einmal 2 Stunden.',
@@ -356,8 +397,8 @@ const coreEn=w=>w.en.replace(/\s*\(=.*?\)/,'').replace(/[()]/g,'').replace(/^to 
 
 /* ---------- Speicher ---------- */
 const freshCash=()=>({earned:0,paid:0,log:[],ms:{},cap:{},capDay:'',bon:{},byDay:{},spins:0,boost:0,welcome:0,startDay:''});
-const fresh=()=>({v:1,w:{},day:{},exam:addDays(todayIso(),7),dir:'en',upd:0,cash:freshCash()});
-const fix=s=>{if(!s.cash)s.cash=freshCash();['log','ms','cap','bon','byDay'].forEach(k=>{if(!s.cash[k])s.cash[k]=k==='log'?[]:{}});['spins','boost','welcome'].forEach(k=>{if(typeof s.cash[k]!=='number')s.cash[k]=0});if(!s.w)s.w={};if(!s.day)s.day={};if(!s.exam)s.exam=addDays(todayIso(),7);if(!s.dir)s.dir='en';return s};
+const fresh=()=>({v:1,w:{},day:{},exam:addDays(todayIso(),7),dir:'en',upd:0,cash:freshCash(),sel:null});
+const fix=s=>{if(!s.cash)s.cash=freshCash();['log','ms','cap','bon','byDay'].forEach(k=>{if(!s.cash[k])s.cash[k]=k==='log'?[]:{}});['spins','boost','welcome'].forEach(k=>{if(typeof s.cash[k]!=='number')s.cash[k]=0});if(!s.w)s.w={};if(!s.day)s.day={};if(!s.exam)s.exam=addDays(todayIso(),7);if(!s.dir)s.dir='en';if(!s.sel||!Array.isArray(s.sel.ids))s.sel={ids:(s.upd?W.filter(w=>w.grp!=='C'):W).map(w=>w.id),grey:true,filter:'all'};return s};
 /* Profile: jedes Kind hat einen eigenen Spielstand in diesem Browser */
 const PKEY='vokmission-profiles',SKEY=id=>'vokmission-p-'+id;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -459,13 +500,13 @@ const ct=c=>c>=100?euro(c):c+' ct';
 function missionsDone(){return Object.values(S.day).filter(d=>d&&d.mission).length}
 const MS=[
 {id:'once10',n:'10 Wörter mindestens 1× richtig',b:10,p:()=>[counts().slice(1).reduce((a,b)=>a+b,0),10]},
-{id:'once29',n:'Die Hälfte (29 Wörter) mindestens 1× richtig',b:20,p:()=>[counts().slice(1).reduce((a,b)=>a+b,0),29]},
-{id:'once57',n:'Alle 57 Wörter mindestens 1× richtig',b:50,p:()=>[counts().slice(1).reduce((a,b)=>a+b,0),57]},
+{id:'once29',n:`Die Hälfte (${Math.ceil(W.length/2)} Wörter) mindestens 1× richtig`,b:20,p:()=>[counts().slice(1).reduce((a,b)=>a+b,0),Math.ceil(W.length/2)]},
+{id:'once57',n:`Alle ${W.length} Wörter mindestens 1× richtig`,b:50,p:()=>[counts().slice(1).reduce((a,b)=>a+b,0),W.length]},
 {id:'sit10',n:'10 Wörter sitzen (3× richtig)',b:20,p:()=>[counts()[3],10]},
 {id:'sit30',n:'30 Wörter sitzen',b:50,p:()=>[counts()[3],30]},
-{id:'sit57',n:'Alle 57 Wörter sitzen',b:100,p:()=>[counts()[3],57]},
+{id:'sit57',n:`Alle ${W.length} Wörter sitzen`,b:100,p:()=>[counts()[3],W.length]},
 {id:'way7',n:'Ein Wort auf allen 7 Lernwegen geübt',b:10,p:()=>[Math.max(0,...W.map(w=>MK.filter(k=>peek(w).m[k]).length)),7]},
-{id:'way4',n:'Jedes Wort auf mindestens 4 Lernwegen geübt',b:50,p:()=>[W.filter(w=>MK.filter(k=>peek(w).m[k]).length>=4).length,57]},
+{id:'way4',n:'Jedes Wort auf mindestens 4 Lernwegen geübt',b:50,p:()=>[W.filter(w=>MK.filter(k=>peek(w).m[k]).length>=4).length,W.length]},
 {id:'rep100',n:'100 Wiederholungen',b:20,p:()=>[totals().n,100]},
 {id:'rep500',n:'500 Wiederholungen',b:50,p:()=>[totals().n,500]},
 {id:'mis3',n:'3 Tagesmissionen erledigt',b:30,p:()=>[missionsDone(),3]},
@@ -538,7 +579,7 @@ function openStart(){const el=$('#start'),td=todayIso(),di=dayInfo(),c=counts(),
   let en,de;
   if(di.left<=0){en='Today is the big day! You have got this, {n}.';de='Heute ist die Klassenarbeit – kurz die schwachen Wörter aufwärmen, dann los!'}
   else if(S.day[yd]&&S.day[yd].mission){en=`Yesterday's mission: done! ${st} ${st===1?'day':'days'} in a row – splendid!`;de='Weiter so: Wer jeden Tag ein bisschen lernt, behält die Wörter am längsten.'}
-  else if(t.n===0){en='Welcome, {n}! 57 words, 7 days – we shall do it together.';de='Jeden Tag 15–20 Minuten reichen, damit bis zur Klassenarbeit alles sitzt.'}
+  else if(t.n===0){en=`Welcome, {n}! ${W.length} words, 7 days – we shall do it together.`;de='Jeden Tag 15–20 Minuten reichen, damit bis zur Klassenarbeit alles sitzt.'}
   else{en='Welcome back, {n}! Every little session counts.';de=`Heute wartet Mission Tag ${Math.min(di.n,7)}. Los geht’s!`}
   en=fill(en);de=fill(de);const once=c[1]+c[2]+c[3];
   el.innerHTML=`<div class="box startbox"><span class="kicker">${fmt(td)} · ${di.left>0?`Tag ${Math.min(di.n,7)} von 7`:'Klassenarbeit'}</span>
@@ -546,8 +587,8 @@ function openStart(){const el=$('#start'),td=todayIso(),di=dayInfo(),c=counts(),
   <div class="shero"><div class="ava2">${gent('wow')}</div><div class="bub">${esc(en)}<small>${esc(de)}</small></div></div>
   <div class="sbank"><span class="coin xl">€</span><div><div class="khl">Dein KnowHow-Guthaben</div><div class="money">${euro(open)}</div><div class="small">${yE?`Gestern verdient: <strong>${euro(yE)}</strong> · `:''}Insgesamt verdient: ${euro(S.cash.earned)}</div></div></div>
   <div class="stats">
-   <div class="stat"><b>${c[3]}/57</b><span>Wörter sitzen (3× richtig)</span></div>
-   <div class="stat"><b>${once}/57</b><span>mindestens 1× richtig</span></div>
+   <div class="stat"><b>${c[3]}/${W.length}</b><span>Wörter sitzen (3× richtig)</span></div>
+   <div class="stat"><b>${once}/${W.length}</b><span>mindestens 1× richtig</span></div>
    <div class="stat"><b>${t.n}</b><span>Wiederholungen</span></div>
    <div class="stat"><b>${st}</b><span>${st===1?'Tag':'Tage'} Lern-Serie</span></div>
    <div class="stat"><b>${Math.max(di.left,0)}</b><span>${di.left===1?'Tag':'Tage'} bis zur Klassenarbeit</span></div></div>
@@ -563,47 +604,87 @@ function openStart(){const el=$('#start'),td=todayIso(),di=dayInfo(),c=counts(),
 
 /* ---------- 7-Tage-Plan ---------- */
 function dayInfo(){const today=todayIso();const left=dnum(S.exam)-dnum(todayIso());const n=Math.min(8,Math.max(1,8-left));return{today,left,n}}
-function missionWords(n){if(n<=4){const[a,b]=DAYSETS[n-1];return W.slice(a,b)}if(n===7||n>7){const s=W.filter(weak).sort(byWeak);return s.length>=12?s.slice(0,30):W.slice().sort(byWeak).slice(0,15)}return W.slice().sort(byWeak).slice(0,30)}
-function buildMission(n){const t=[];
-  if(n<=4){const nw=missionWords(n);const prev=W.slice(0,DAYSETS[n-1][0]).filter(weak).sort(byWeak).slice(0,10);
+/* Memory-Gruppen ohne doppelte deutsche Bedeutung (z. B. farming/agriculture) */
+function memGroups(list,size){const out=[];let rest=shuf(list);while(rest.length>=3){const g=[],left=[];rest.forEach(w=>{if(g.length<size&&!g.some(x=>x.de===w.de))g.push(w);else left.push(w)});if(g.length<3)break;out.push(g);rest=left}return out}
+function missionPlan(n,set){const unseen=set.filter(w=>peek(w).n===0),seen=set.filter(w=>peek(w).n>0);
+  if(unseen.length){const k=Math.min(15,unseen.length),neu=unseen.slice(0,k),rev=seen.filter(weak).sort(byWeak).slice(0,10);return{title:`Neu: ${k} ${k===1?'Wort':'Wörter'}${rev.length?' + Wiederholung':''}`,neu,rev,words:neu.concat(rev)}}
+  const pool=seen.slice().sort(byWeak);let words;
+  if(n>=7){const wk=pool.filter(weak);words=wk.length>=8?wk.slice(0,30):pool.slice(0,15)}else words=pool.slice(0,30);
+  const t=n<=4?'Wiederholung auf allen Lernwegen':n===5?'Hören, Quiz, Sprechen, Memory':n===6?'Schreiben & Rechtschreibung':'Generalprobe: schwache Wörter';
+  return{title:t,words}}
+function buildMission(n,set){const t=[],mp=missionPlan(n,set);
+  if(mp.neu){const nw=shuf(mp.neu);const prev=shuf(mp.rev);
     for(let i=0;i<nw.length;i+=5){const ch=nw.slice(i,i+5);ch.forEach(w=>t.push({k:'cards',w}));shuf(ch).forEach(w=>t.push({k:pickMode(w,['hear','quiz']),w}))}
-    t.push({k:'memory',g:shuf(nw).slice(0,6)});
+    const mg=memGroups(nw,6);if(mg.length)t.push({k:'memory',g:mg[0]});
     shuf(nw).slice(0,6).forEach(w=>t.push({k:pickMode(w,['speak','puzzle']),w}));
-    prev.forEach(w=>t.push({k:pickMode(w,['quiz','hear','speak','puzzle','write']),w}));
-  }else if(n===5){const s=missionWords(5);s.forEach((w,i)=>{t.push({k:pickMode(w,['hear','quiz','speak']),w});if(i===9||i===19)t.push({k:'memory',g:shuf(s).slice(0,6)})})}
-  else if(n===6){missionWords(6).forEach(w=>t.push({k:pickMode(w,['write','puzzle','write']),w}))}
-  else{missionWords(7).forEach(w=>t.push({k:pickMode(w,['write','quiz','speak']),w}))}
+    prev.forEach(w=>t.splice(Math.floor(Math.random()*(t.length+1)),0,{k:pickMode(w,['quiz','hear','speak','puzzle','write']),w}));
+    return t.slice(0,48)}
+  const words=shuf(mp.words);
+  if(n<=4)words.forEach(w=>t.push({k:pickMode(w,['quiz','hear','speak','puzzle','write']),w}));
+  else if(n===5){words.forEach((w,i)=>{t.push({k:pickMode(w,['hear','quiz','speak']),w});if(i===9||i===19){const mg=memGroups(words,6);if(mg.length)t.push({k:'memory',g:mg[0]})}})}
+  else if(n===6)words.forEach(w=>t.push({k:pickMode(w,['write','puzzle','write']),w}));
+  else words.forEach(w=>t.push({k:pickMode(w,['write','quiz','speak']),w}));
   return t.slice(0,48)}
 function renderToday(){const di=dayInfo(),start=addDays(S.exam,-7);
   const tiles=PLAN.map((p,i)=>{const d=addDays(start,i),dd=S.day[d],now=d===di.today;return `<div class="day ${now?'now':''} ${dd&&dd.mission?'done':''}"><b>Tag ${i+1}</b>${fmt(d)}${dd&&dd.mission?`<div class="ck">${ic('check')} erledigt</div>`:now?'<div>heute</div>':''}</div>`}).join('');
-  const n=di.n,title=n<=7?`Tag ${n}: ${PLAN[n-1]}`:'Nach der Klassenarbeit: schwache Wörter auffrischen';
-  const ws_=missionWords(Math.min(n,8));const doneT=(S.day[di.today]||{}).t||0;const md=(S.day[di.today]||{}).mission;
+  const n=di.n,set=selSet(),mp=missionPlan(n,set),title=(n<=7?`Tag ${n}: `:'Nach der Klassenarbeit: ')+mp.title;
+  const ws_=mp.words;const doneT=(S.day[di.today]||{}).t||0;const md=(S.day[di.today]||{}).mission;
   $('#heute').innerHTML=`<div class="days">${tiles}</div>
   <div class="card pad mission"><div class="muted small">${fmt(di.today)} · Mission von heute</div><h2>${esc(title)}</h2>
-  <p class="muted">${ws_.length} Wörter, gemischt über verschiedene Lernwege · ca. 15–20 Minuten${doneT?` · heute schon ${doneT} Aufgaben gelöst`:''}</p>
+  <p class="muted">${ws_.length} Wörter, zufällig gemischt über verschiedene Lernwege · ca. 15–20 Minuten${doneT?` · heute schon ${doneT} Aufgaben gelöst`:''}</p>
+  <p class="small"><strong>Deine Auswahl:</strong> ${esc(selLabel())} · vor dem Start kannst du sie ändern.</p>
   <p class="small">${ws_.slice(0,16).map(w=>esc(w.en)).join(' · ')}${ws_.length>16?' …':''}</p>
   <div class="row"><button class="btn red" id="goM">${md?'Mission nochmal machen':'Mission starten'}</button><button class="btn ghost" id="goF">Frei üben</button><button class="btn ghost" id="goS">Startbildschirm</button></div>
   <div class="tip"><strong>Lerntipp:</strong> ${esc(TIPS[Math.min(n,7)-1])}</div></div>
   <div class="card pad" style="margin-top:14px"><div class="row" style="justify-content:space-between"><div><strong>Datum der Klassenarbeit</strong><div class="muted small">Der Plan rechnet von diesem Tag zurück.</div></div><input type="date" id="exam" value="${esc(S.exam)}" aria-label="Datum der Klassenarbeit"></div></div>`;
-  $('#goM').onclick=()=>startSession(buildMission(n),title,true);
+  $('#goM').onclick=()=>openPick({kind:'mission'});
   $('#goF').onclick=()=>show('ueben');$('#goS').onclick=()=>openStart();
   $('#exam').onchange=e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){S.exam=e.target.value;save();renderToday();renderHead()}}}
 
 /* ---------- Üben: Auswahl ---------- */
-const SETS={heute:'Wörter von heute',alle:'Alle 57 Wörter',schwach:'Schwache Wörter',blau:'Nur Lernwortschatz (blau im Buch)',grau:'Nur graue Wörter',p1:'S. 196–197',p2:'S. 198',p3:'S. 199–200'};
-let setSel='heute';
-function getSet(k){switch(k){case'alle':return W;case'schwach':{const s=W.filter(weak);return s.length?s:W}case'blau':return W.filter(w=>!w.grey);case'grau':return W.filter(w=>w.grey);
-  case'p1':return W.slice(0,19);case'p2':return W.slice(19,40);case'p3':return W.slice(40);default:return missionWords(Math.min(dayInfo().n,8))}}
 function renderPicker(){const st=$('#ueben');
-  st.innerHTML=`<div class="card pad"><div class="row" style="justify-content:space-between"><label class="row"><strong>Wörter:</strong> <select id="setSel">${Object.entries(SETS).map(([k,v])=>`<option value="${k}" ${k===setSel?'selected':''}>${v}</option>`).join('')}</select></label>
+  st.innerHTML=`<div class="card pad"><div class="row" style="justify-content:space-between"><span class="small"><strong>Zuletzt ausgewählt:</strong> ${esc(selLabel())}</span>
   <div class="seg" role="group" aria-label="Kartenrichtung"><button data-d="en" class="${S.dir==='en'?'on':''}">Karten EN → DE</button><button data-d="de" class="${S.dir==='de'?'on':''}">DE → EN</button></div></div>
   <p class="muted small" style="margin:10px 0 0">Wähle einen Lernweg. Am besten wechselst du ab – jedes Wort sollte dir auf möglichst vielen Wegen begegnen.</p>
   <div class="tiles">${MODES.map(m=>`<button class="tile" data-m="${m.k}"><span class="ic">${ic(m.ic)}</span><b>${m.n}</b><span>${m.d}</span><em>${m.ch}</em></button>`).join('')}</div></div>`;
-  $('#setSel').onchange=e=>{setSel=e.target.value};
   st.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.dir=b.dataset.d;save();renderPicker()});
-  st.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m,set=shuf(getSet(setSel));let t;
-    if(k==='memory'){t=[];for(let i=0;i<set.length;i+=6){const g=set.slice(i,i+6);if(g.length>=3)t.push({k,g})}if(!t.length)t=[{k,g:shuf(W).slice(0,6)}]}else t=set.map(w=>({k,w}));
-    startSession(t,MODES.find(m=>m.k===k).n+' · '+SETS[setSel],false)})}
+  st.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openPick({kind:'mode',k:b.dataset.m}))}
+function startMode(k,set){set=shuf(set);let t;
+  if(k==='memory'){t=memGroups(set,6).map(g=>({k,g}));if(!t.length)t=[{k,g:memGroups(W,6)[0]}]}else t=set.map(w=>({k,w}));
+  startSession(t,MODES.find(m=>m.k===k).n+' · '+selLabel(),false)}
+
+
+/* ---------- Auswahl vor dem Training ---------- */
+function defSel(all){return{ids:(all?W:W.filter(w=>w.grp!=='C')).map(w=>w.id),grey:true,filter:'all'}}
+function selSet(){const sel=S.sel||defSel(true),ids=new Set(sel.ids);return W.filter(w=>ids.has(w.id)&&(sel.grey||!w.grey))}
+function selLabel(){const sel=S.sel||defSel(true),ids=new Set(sel.ids);const parts=GROUPS.map(g=>{const gw=W.filter(w=>w.grp===g.k),n=gw.filter(w=>ids.has(w.id)).length;return n===0?'':n===gw.length?g.n:`${g.n} (${n} von ${gw.length})`}).filter(Boolean);
+  return (parts.length?parts.join(', '):'nichts')+` · ${selSet().length} Wörter`+(sel.grey?'':' · ohne graue')}
+let PK=null;
+function openPick(ctx){const sel=S.sel||defSel(true);PK={ctx,ids:new Set(sel.ids),grey:sel.grey!==false,filter:sel.filter||'all'};$('#pick').hidden=false;document.body.style.overflow='hidden';renderPick();$('#pick').scrollTop=0}
+function closePick(){$('#pick').hidden=true;document.body.style.overflow=''}
+function pickWords(){let set=W.filter(w=>PK.ids.has(w.id)&&(PK.grey||!w.grey));if(PK.ctx.kind==='mode'){if(PK.filter==='weak')set=set.filter(weak);else if(PK.filter==='new')set=set.filter(w=>peek(w).n===0)}return set}
+function renderPick(){const el=$('#pick'),isM=PK.ctx.kind==='mission',mode=isM?null:MODES.find(m=>m.k===PK.ctx.k),set=pickWords(),n=set.length;
+  const gcard=g=>{const gw=W.filter(w=>w.grp===g.k),inG=gw.filter(w=>PK.ids.has(w.id)).length,sit=gw.filter(w=>level(w)===3).length,neu=gw.filter(w=>peek(w).n===0).length;
+    return `<label class="pg ${inG?'on':''}"><input type="checkbox" data-g="${g.k}" ${inG===gw.length?'checked':''}><span><b>${g.n}</b><span class="small muted">${g.p} · ${gw.length} Wörter${inG&&inG<gw.length?` · ${inG} ausgewählt`:''}</span>
+    <span class="pgbar"><i style="width:${sit/gw.length*100}%;background:var(--l3)"></i><i style="width:${(gw.length-sit-neu)/gw.length*100}%;background:var(--l1)"></i></span><span class="small muted">${sit} sitzen · ${neu} noch neu</span></span></label>`};
+  el.innerHTML=`<div class="box startbox"><span class="kicker">${isM?'Mission von heute':esc(mode.n)}</span><h2 style="font-size:clamp(30px,5.5vw,44px);margin:10px 0 4px">Welche Vokabeln willst du üben?</h2>
+  <p class="muted small" style="margin:0 0 12px">Die Wörter werden in zufälliger Reihenfolge abgefragt.</p>
+  <div class="pgs">${GROUPS.map(gcard).join('')}</div>
+  <label class="row small" style="margin:12px 0"><input type="checkbox" id="pkGrey" ${PK.grey?'checked':''}> Graue Wörter mitüben (im Buch grau gedruckt, nur zum Wiedererkennen)</label>
+  ${isM?'':`<div class="row" style="margin:6px 0 10px"><strong class="small">Davon:</strong><div class="seg" role="group" aria-label="Filter">${[['all','Alle'],['weak','Nur schwache'],['new','Nur neue']].map(([k,v])=>`<button data-f="${k}" class="${PK.filter===k?'on':''}">${v}</button>`).join('')}</div></div>`}
+  <details class="pdet"><summary><strong>Einzelne Wörter auswählen</strong></summary>${GROUPS.map(g=>`<div class="pdg"><div class="row" style="justify-content:space-between;margin:10px 0 4px"><strong>${g.n} <span class="muted small">${g.p}</span></strong><span class="row"><button class="btn ghost mini" data-all="${g.k}">alle</button><button class="btn ghost mini" data-none="${g.k}">keine</button></span></div>
+    <div class="pwl">${W.filter(w=>w.grp===g.k).map(w=>`<label class="${w.grey&&!PK.grey?'off':''}"><input type="checkbox" data-w="${w.id}" ${PK.ids.has(w.id)?'checked':''}> ${esc(w.en)}${w.grey?' <span class="grey">grau</span>':''}</label>`).join('')}</div></div>`).join('')}</details>
+  <div class="pfoot"><strong>${n} ${n===1?'Wort':'Wörter'} ausgewählt</strong>${n===0?'<span class="small" style="color:var(--r)">Bitte mindestens ein Wort auswählen'+(PK.filter!=='all'&&!isM?' oder den Filter ändern':'')+'.</span>':''}
+  <div class="row"><button class="btn red" id="pkGo" ${n?'':'disabled'}>${isM?'Mission starten':'Los geht’s'}</button><button class="btn ghost" id="pkX">Abbrechen</button></div></div></div>`;
+  el.querySelectorAll('[data-g]').forEach(c=>{const gw=W.filter(w=>w.grp===c.dataset.g),inG=gw.filter(w=>PK.ids.has(w.id)).length;c.indeterminate=inG>0&&inG<gw.length;
+    c.onchange=()=>{gw.forEach(w=>c.checked?PK.ids.add(w.id):PK.ids.delete(w.id));renderPick()}});
+  el.querySelectorAll('[data-w]').forEach(c=>c.onchange=()=>{c.checked?PK.ids.add(c.dataset.w):PK.ids.delete(c.dataset.w);const d=el.querySelector('.pdet');renderPick();el.querySelector('.pdet').open=true});
+  el.querySelectorAll('[data-all],[data-none]').forEach(b=>b.onclick=()=>{const g=b.dataset.all||b.dataset.none;W.filter(w=>w.grp===g).forEach(w=>b.dataset.all?PK.ids.add(w.id):PK.ids.delete(w.id));renderPick();el.querySelector('.pdet').open=true});
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{PK.filter=b.dataset.f;renderPick()});
+  $('#pkGrey').onchange=e=>{PK.grey=e.target.checked;renderPick()};
+  $('#pkX').onclick=closePick;
+  $('#pkGo').onclick=()=>{const set=pickWords();if(!set.length)return;S.sel={ids:[...PK.ids],grey:PK.grey,filter:PK.filter};save();closePick();
+    if(isM){const n=dayInfo().n,mp=missionPlan(n,selSet());startSession(buildMission(n,selSet()),(n<=7?`Tag ${n}: `:'')+mp.title,true)}else startMode(PK.ctx.k,set);renderToday()}}
 
 /* ---------- Sitzung ---------- */
 let Q=null;
@@ -630,7 +711,7 @@ function finish(){const total=Q.ok+Q.bad,miss=[...Q.miss],td=todayIso();let extr
   <div class="row center">${S.cash.spins>0?`<button class="btn" id="spinGo">Glücksrad drehen (${S.cash.spins})</button>`:''}${miss.length?'<button class="btn red" id="again">Fehler nochmal üben</button>':''}<button class="btn ghost" id="back">Zur Übersicht</button></div>`);
   const sg=$('#spinGo');if(sg)sg.onclick=()=>{Q=null;renderPicker();show('cash');setTimeout(()=>{const c=$('#cwheel');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},50)};
   $('.pbar i').style.width='100%';
-  const a=$('#again');if(a)a.onclick=()=>startSession(miss.map(w=>({k:pickMode(w,['write','quiz','speak','puzzle']),w})),'Fehler wiederholen',false);
+  const a=$('#again');if(a)a.onclick=()=>startSession(shuf(miss).map(w=>({k:pickMode(w,['write','quiz','speak','puzzle']),w})),'Fehler wiederholen',false);
   $('#back').onclick=()=>{Q=null;renderToday();renderPicker();show('heute')};renderToday();renderStand()}
 
 /* ---------- Aufgaben ---------- */
@@ -643,7 +724,7 @@ R.cards=t=>{const w=t.w,en=S.dir==='en';
   const f=$('#flip');f.onclick=()=>{f.classList.toggle('turned');if(f.classList.contains('turned')&&en===false)speak(w.en)};f.focus();
   $('#yes').onclick=()=>{answer(w,'cards',true);next()};
   $('#no').onclick=()=>{answer(w,'cards',false);if((t.rep||0)<2)Q.t.splice(Math.min(Q.i+4,Q.t.length),0,{k:'cards',w,rep:(t.rep||0)+1});next()}};
-function choices(w,field){return shuf([w,...shuf(W.filter(x=>x!==w&&x[field]!==w[field])).slice(0,3)])}
+function choices(w,field){const syn=x=>x.de===w.de||x.en===w.en||w.alt.map(norm).includes(norm(x.en))||x.alt.map(norm).includes(norm(w.en));return shuf([w,...shuf(W.filter(x=>x!==w&&!syn(x))).slice(0,3)])}
 function mcBind(w,mode,opts,after,key){document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const o=opts[+b.dataset.i],ok=o===w;
   document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(opts[i]===w)x.classList.add('right')});if(!ok)b.classList.add('wrong');
   answer(w,mode,ok,key);$('#fbx').innerHTML=(after?after():'')+fbHtml(ok,ok?pick(['Richtig!','Genau!','Stimmt!']):`Richtig ist: ${w.en} = ${w.de}`,w);bindNext()})}
@@ -707,7 +788,7 @@ let sortWeak=true,confirmReset=false;
 function renderStand(){const c=counts(),t=totals();const multi=c[2]+c[3],once=c[1]+c[2]+c[3];
   const list=(sortWeak?W.slice().sort(byWeak):W);
   $('#stand').innerHTML=`<div class="stats">
-  <div class="stat"><b>${once}</b><span>von 57 mindestens 1× richtig</span></div>
+  <div class="stat"><b>${once}</b><span>von ${W.length} mindestens 1× richtig</span></div>
   <div class="stat"><b>${multi}</b><span>mehrfach richtig (2× oder öfter)</span></div>
   <div class="stat"><b>${c[3]}</b><span>sitzen schon (3× oder öfter richtig)</span></div>
   <div class="stat"><b>${t.n}</b><span>Wiederholungen insgesamt</span></div>
@@ -726,11 +807,12 @@ function renderStand(){const c=counts(),t=totals();const multi=c[2]+c[3],once=c[
   const rN=$('#rN');if(rN)rN.onclick=()=>{confirmReset=false;renderStand()}}
 
 /* ---------- Wortliste ---------- */
-function renderList(){$('#liste').innerHTML=`<input type="text" id="q" placeholder="Suchen (Englisch oder Deutsch) …" aria-label="Wortliste durchsuchen" style="max-width:none;margin:0 0 12px;text-align:left;font-size:17px">
+let listG='';
+function renderList(){$('#liste').innerHTML=`<div class="row" style="margin:0 0 12px"><input type="text" id="q" placeholder="Suchen (Englisch oder Deutsch) …" aria-label="Wortliste durchsuchen" style="max-width:none;flex:1;margin:0;text-align:left;font-size:17px"><select id="lg" aria-label="Station"><option value="">Alle ${W.length} Wörter</option>${GROUPS.map(g=>`<option value="${g.k}" ${listG===g.k?'selected':''}>${g.n} (${g.p})</option>`).join('')}</select></div>
   <div class="card" style="padding:4px 14px"><table class="stackt"><thead><tr><th>Englisch</th><th>Deutsch</th><th>Beispielsatz</th></tr></thead><tbody id="tb"></tbody></table></div>`;
-  const draw=()=>{const q=norm($('#q').value||'');const rows=W.filter(w=>!q||norm(w.en+' '+w.de).includes(q));
+  const draw=()=>{const q=norm($('#q').value||'');const rows=W.filter(w=>(!listG||w.grp===listG)&&(!q||norm(w.en+' '+w.de).includes(q)));
     $('#tb').innerHTML=rows.length?rows.map(w=>`<tr><td><span class="lico">${ic(w.pic)}</span> <b>${esc(w.en)}</b> ${w.grey?'<span class="grey">im Buch grau</span>':''}<br><span class="ipa small">[${esc(w.ipa)}]</span> ${sayBtn(w.en)}</td><td>${esc(w.de)}</td><td>${exFull(w)}${w.note?`<div class="note">${esc(w.note)}</div>`:''}</td></tr>`).join(''):'<tr><td colspan="3">Kein Wort gefunden.</td></tr>'};
-  $('#q').oninput=draw;draw()}
+  $('#q').oninput=draw;$('#lg').onchange=e=>{listG=e.target.value;draw()};draw()}
 
 /* ---------- Tabs & Start ---------- */
 const VIEWS=['heute','ueben','cash','stand','liste'];
@@ -744,7 +826,7 @@ function renderAll(){renderHead();renderToday();renderList();if(!Q)renderPicker(
 const PCOLS=['#FFD23F','#7BCB8F','#B9E2FF','#FFB4A8','#D9C2FF','#FFF3A6'];
 async function hashPin(pin){const t='vokmission:'+pin;try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 const initial=n=>esc((n.trim()[0]||'?').toUpperCase());
-function profSum(p){const s=lsGet(SKEY(p.id));if(!s||!s.cash)return '0,00 € · noch nicht gestartet';let sit=0;Object.values(s.w||{}).forEach(x=>{if(x.r>=3)sit++});return euro((s.cash.earned||0)-(s.cash.paid||0))+' · '+sit+'/57 Wörter sitzen'}
+function profSum(p){const s=lsGet(SKEY(p.id));if(!s||!s.cash)return '0,00 € · noch nicht gestartet';let sit=0;Object.values(s.w||{}).forEach(x=>{if(x.r>=3)sit++});return euro((s.cash.earned||0)-(s.cash.paid||0))+' · '+sit+'/'+W.length+' Wörter sitzen'}
 let profView='list',pinFor=null,pinBuf='',newP={name:'',col:PCOLS[0],pin:''},manage=null,delAsk=null;
 function openProf(v){if(Q){Q=null}profView=v||(P.list.length?'list':'new');pinFor=null;pinBuf='';manage=null;delAsk=null;$('#prof').hidden=false;document.body.style.overflow='hidden';renderProf()}
 function closeProf(){$('#prof').hidden=true;document.body.style.overflow=''}

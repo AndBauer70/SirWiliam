@@ -1,6 +1,6 @@
 /* Offline-Speicher für die Vokabel-Mission.
    Bei Änderungen an index.html die Versionsnummer erhöhen, damit Geräte die neue Fassung laden. */
-const VERSION = 'vokmission-v1';
+const VERSION = 'vokmission-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
